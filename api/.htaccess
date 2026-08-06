@@ -1,0 +1,16 @@
+# database.json holds the MySQL credentials and sits inside the served tree,
+# so without this it is fetchable over HTTP. Apache only, and only where
+# AllowOverride permits it — on nginx or with AllowOverride None this file is
+# silently ignored and the credentials are public. Do not rely on it alone.
+
+<FilesMatch "\.json$">
+  Require all denied
+</FilesMatch>
+
+# Apache 2.2 and earlier
+<IfModule !mod_authz_core.c>
+  <FilesMatch "\.json$">
+    Order allow,deny
+    Deny from all
+  </FilesMatch>
+</IfModule>

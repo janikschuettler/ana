@@ -21,10 +21,10 @@
  * THE SOFTWARE. 
  */
 
-$basePath = dirname(__DIR__);
-$confifgFilePath = isset($DEV_MODE) ? $basePath . "/config/dev.app.config.json" :  $basePath . "/config/app.config.json";
-// $confifgFilePath = $basePath . "/config/app.config.json";
-$config = json_decode(file_get_contents($confifgFilePath), true);
+// Database credentials, read by database.php. Copy database.example.json to
+// database.json and fill it in; neither it nor the dev variant is committed.
+$configFilePath = __DIR__ . (isset($DEV_MODE) ? "/database.dev.json" : "/database.json");
+$config = json_decode(file_get_contents($configFilePath), true);
 
 // $_GLOBALS["config"] = $config;
 

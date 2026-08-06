@@ -90,13 +90,13 @@ db/
                  theorem types) — not derived from the script, so committed
   extracted/     parser output — gitignored, see Content and copyright
 api/             PHP backend for the web app
+  database.json  credentials — gitignored, copy from database.example.json
   legacy/        earlier endpoint variants, unused
 web/             AngularJS single-page app
   views/         one folder per route
   admin/         authoring interface
   routes/        deep-link redirect shims
   legacy/        superseded app versions and LaTeX-rendering experiments
-config/          deployment config (database credentials) — gitignored
 _private/        local-only: LaTeX sources, notes — gitignored
 ```
 
@@ -105,7 +105,7 @@ _private/        local-only: LaTeX sources, notes — gitignored
 You will need PHP with MySQL, and a web server serving the repository root.
 
 ```bash
-cp config/app.config.example.json config/app.config.json
+cp api/database.example.json api/database.json
 # fill in database credentials, then:
 mysql -u <user> -p <database> < db/schema.sql
 mysql -u <user> -p <database> < db/seed/lectures.sql
@@ -132,7 +132,11 @@ Documented, not fixed. In rough order of how much they matter:
   generates `INSERT`/`UPDATE`/`DELETE`. Anyone who can reach the endpoint has
   full read and write access to the database. Do not expose this to a network.
 - **`tex2db/include.php` opens its own MySQL connection as `root` with no
-  password**, hardcoded to `127.0.0.1`, separately from `config/`.
+  password**, hardcoded to `127.0.0.1`, separately from `api/database.json`.
+- **The credentials file sits inside the served tree.** `api/database.json` is
+  reachable over HTTP unless the server is configured to refuse it.
+  `api/.htaccess` does that on Apache, but it is silently ignored on nginx or
+  where `AllowOverride` is off. Verify it returns 403 before trusting it.
 - **The committed dumps do not match the committed schema.** They insert into
   `type` and `lecture_note_chapter`; `db/schema.sql` declares `type_id` and
   `chapter_id`. They are also incomplete — there is no `chapters` data, which
