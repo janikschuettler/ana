@@ -1,0 +1,77 @@
+/*
+ * Copyright (c) 2017 Janik S
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in
+ * all copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+ * THE SOFTWARE. 
+ */
+
+/*
+ * TODO
+ * implement config file
+ * better system for automatic dropdown closing
+ * delete entry upon partial fail
+ * itemize, qm, textbf in plain text
+ * add new patterns to current pattern list
+ * include input max lengths
+ * errors in service data fetch
+ * sort patterns by frequence of use
+*/
+
+
+// @codekit-append "edit.controller.js"
+// @codekit-append "directive/element.directive.js"
+// @codekit-append "directive/elementMatrix.directive.js"
+// @codekit-append "../service/database.service.js"
+// @codekit-append "../service/data.service.js"
+// @codekit-append "../module/latex.module.js"
+// @codekit-append "service/newTheorem.service.js"
+
+
+angular.module("app", ["ngRoute", "latex"]);
+
+
+(function() {
+
+"use strict";
+
+angular.module("app")
+  .config(AppConfig);
+
+AppConfig.$inject = ["$routeProvider", "$locationProvider", "latexConfigProvider"];
+
+function AppConfig($routeProvider, $locationProvider, latexConfigProvider) 
+{
+  latexConfigProvider.configure(window.katexConfig);
+
+  $locationProvider.html5Mode(true); 
+  $routeProvider
+    .when("/", {
+      templateUrl: "edit.template.html", 
+      controller: "EditViewController",
+      reloadOnSearch: false
+    })
+    .when("/:theoremId", {
+      templateUrl: "edit.template.html", 
+      controller: "EditViewController"
+    })
+    .otherwise({ 
+        redirectTo: "/"
+    });
+}
+})();
+

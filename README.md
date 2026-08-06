@@ -1,0 +1,156 @@
+# eth-ana
+
+A flashcard study tool for the ETH Zürich *Analysis I und II* lecture script,
+built in 2017, in two halves:
+
+1. **`tex2db/`** — a parser that reads the LaTeX source of the lecture script
+   and turns its theorems, proofs, definitions and chapter structure into rows
+   in a relational database.
+2. **`web/`** — a single-page web app that studies those rows as flashcards,
+   browses them as a list, and renders the proof-dependency structure as an
+   interactive graph.
+
+> **Status: archived.** This is a 2017 project, published as a record of the
+> work rather than as something to deploy. It has not been run since, and the
+> parser and API described below carry problems that are documented rather than
+> fixed — see [Known issues](#known-issues) before running any of it.
+
+## Content and copyright
+
+The lecture script this tool was built around — *Analysis I und II*,
+Vorlesungsskript 2016/2017 — is the work of **Manfred Einsiedler and Andreas
+Wieser** (ETH Zürich). It is **not** included in this repository, and neither is
+the theorem data extracted from it, because that data reproduces the script's
+text nearly verbatim.
+
+What that means in practice: this repository contains the machinery but not the
+content. To run it end to end you need your own copy of the LaTeX sources, and
+the right to use them.
+
+The MIT license in `LICENSE` covers the source code here and nothing else.
+
+## How it fits together
+
+```
+  LaTeX sources ──► tex2db/extract.php ──► INSERT statements ──► [ MySQL ] ◄──► api/ ◄──► web/
+   (~116 .tex)      (run in a browser)      (copied by hand)                  (raw SQL)   study · list · graph
+                                                                     ▲
+                                                                     └──── web/admin/ writes edits back
+```
+
+The parser was a **one-time bootstrap, not a repeatable build**. After the
+initial import, content was refined in the browser through `web/admin/` —
+importance ratings, summaries, lecture-video timestamps, proof→theorem links —
+and those edits went straight to MySQL. The database was the source of truth;
+the SQL files under `db/` are partial snapshots taken along the way.
+
+### tex2db
+
+`tex2db/parser.php` is a generic tag scanner: it walks a string, matches
+registered open/close tag pairs, and dispatches to a handler.
+`tex2db/latexParser.php` registers the LaTeX vocabulary on top of it —
+`\chapter{`, `\section{`, `\begin{definition}`, `\begin{proof}`, `\lecture{` and
+so on — and maintains the chapter/section counters that produce numbering like
+`2.1`. `tex2db/include.php` holds the configuration: which files to read, in
+what order (the ordering is explicit and hand-maintained, since it defines
+document order), and the target column layout.
+
+`tex2db/extract.php` is the entry point. It prints the generated SQL into a
+`<pre>` block — it does not write to a database and does not write a file. The
+workflow was: open it in a browser on a local PHP stack, then copy the output
+into phpMyAdmin.
+
+### web
+
+AngularJS 1.6. `web/app.js` is the module root; `web/service/` holds data
+access; `web/views/` holds one folder per route, each with a template and its
+controller. Math is rendered with KaTeX, falling back to MathJax. The graph view
+uses vis.js. Study progress and settings live in `localStorage`.
+
+`web/routes/` holds five two-line HTML files that redirect to the app root.
+They exist so that deep links still resolve when the server has no rewrite rule
+for Angular's `html5Mode` routing.
+
+`web/admin/` is the authoring interface for editing entries and linking proofs
+to the theorems they depend on. `web/legacy/new/` is its abandoned predecessor.
+
+### api
+
+One endpoint, `api/index.php`. See [Known issues](#known-issues) — it is not a
+design worth copying.
+
+## Layout
+
+```
+tex2db/          LaTeX → SQL parser
+  legacy/        superseded single-purpose extractors, kept for reference
+db/
+  schema.sql     13 tables
+  seed/          hand-authored reference data (lecture dates → ETH video ids,
+                 theorem types) — not derived from the script, so committed
+  extracted/     parser output — gitignored, see Content and copyright
+api/             PHP backend for the web app
+  legacy/        earlier endpoint variants, unused
+web/             AngularJS single-page app
+  views/         one folder per route
+  admin/         authoring interface
+  routes/        deep-link redirect shims
+  legacy/        superseded app versions and LaTeX-rendering experiments
+config/          deployment config (database credentials) — gitignored
+_private/        local-only: LaTeX sources, notes — gitignored
+```
+
+## Running it
+
+You will need PHP with MySQL, and a web server serving the repository root.
+
+```bash
+cp config/app.config.example.json config/app.config.json
+# fill in database credentials, then:
+mysql -u <user> -p <database> < db/schema.sql
+mysql -u <user> -p <database> < db/seed/lectures.sql
+mysql -u <user> -p <database> < db/seed/types_of_theorems.sql
+```
+
+Then point `<base href>` in `web/index.html` at the path `web/` is served from,
+and open it. To run the parser, put the LaTeX sources where
+`$sourcePath` in `tex2db/include.php` expects them and open `tex2db/extract.php`
+in a browser.
+
+With only the seed data loaded the app will come up empty: the tables the views
+actually read — `theorems`, `definitions`, `chapters`, `proofs` — are populated
+from the parser, and that output is not distributed here.
+
+## Known issues
+
+Documented, not fixed. In rough order of how much they matter:
+
+- **The API executes arbitrary SQL from the client.** `api/index.php` takes a
+  `sql` string out of the POST body, runs it, and sets
+  `Access-Control-Allow-Origin: *`. The Angular client composes the statements —
+  `web/service/database.service.js` generates `SELECT`, and the admin app
+  generates `INSERT`/`UPDATE`/`DELETE`. Anyone who can reach the endpoint has
+  full read and write access to the database. Do not expose this to a network.
+- **`tex2db/include.php` opens its own MySQL connection as `root` with no
+  password**, hardcoded to `127.0.0.1`, separately from `config/`.
+- **The committed dumps do not match the committed schema.** They insert into
+  `type` and `lecture_note_chapter`; `db/schema.sql` declares `type_id` and
+  `chapter_id`. They are also incomplete — there is no `chapters` data, which
+  every view needs for numbering, and none for `proofs_to_theorems`, which the
+  graph view is built on. They are snapshots from an older schema generation,
+  not a reproducible export.
+- **The build is not reproducible.** `web/app.min.js` and the other `.min.js`
+  files were produced by [CodeKit](https://codekitapp.com), a paid macOS app,
+  driven by the `@codekit-append` directives in `web/app.js`. The bundles are
+  committed because they cannot otherwise be regenerated, and `index.html` loads
+  the bundle rather than the sources. Editing a source file therefore has no
+  effect until the bundle is rebuilt.
+- **Front-end dependencies are not vendored.** Angular, Bootstrap 4, jQuery,
+  Tether, Font Awesome and vis.js were served from a shared `lib/` directory
+  two levels above the repository root and are not included here. Some CDN
+  links are also dead: MathJax is loaded from `cdn.rawgit.com`, which shut down
+  in 2018.
+- **Deployment paths are hardcoded.** `<base href>` in `web/index.html` assumes
+  a specific serving path.
+- `web/legacy/`, `api/legacy/` and `tex2db/legacy/` are dead code kept for the
+  record. Nothing outside those directories depends on them.
