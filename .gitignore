@@ -1,0 +1,16 @@
+# macOS Finder metadata
+.DS_Store
+
+# Source material and personal notes — deliberately not published.
+# _private/latex/ holds the ETH Analysis I/II lecture script, which is
+# third-party copyrighted material (see README, "Content and copyright").
+_private/
+
+# Deployment config — contains database credentials.
+# Copy config/app.config.example.json to config/app.config.json and fill in.
+config/app.config.json
+config/dev.app.config.json
+
+# tex2db output — derived from the copyrighted lecture script, so it carries
+# the same restriction as the source. Kept locally, not committed.
+db/extracted/
