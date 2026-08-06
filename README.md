@@ -67,9 +67,14 @@ access; `web/views/` holds one folder per route, each with a template and its
 controller. Math is rendered with KaTeX, falling back to MathJax. The graph view
 uses vis.js. Study progress and settings live in `localStorage`.
 
-`web/routes/` holds five two-line HTML files that redirect to the app root.
-They exist so that deep links still resolve when the server has no rewrite rule
-for Angular's `html5Mode` routing.
+`web/study/`, `web/list/`, `web/graph/`, `web/detail/` and `web/settings/` each
+hold a two-line HTML file that redirects to the app root. They exist so that
+deep links still resolve when the server has no rewrite rule for Angular's
+`html5Mode` routing, and they must sit beside `index.html` because those are
+the paths Angular actually produces. They cover only the five fixed routes —
+`/detail/42` and `/study/chapter/2` still 404 — and they drop the route on the
+way, landing on the default view. `web/htaccess.example` does the job properly
+where `mod_rewrite` is available.
 
 `web/admin/` is the authoring interface for editing entries and linking proofs
 to the theorems they depend on. `web/legacy/new/` is its abandoned predecessor.
@@ -92,10 +97,12 @@ db/
 api/             PHP backend for the web app
   database.json  credentials — gitignored, copy from database.example.json
   legacy/        earlier endpoint variants, unused
+index.html       redirect to web/, so the deployment root is callable
 web/             AngularJS single-page app
   views/         one folder per route
   admin/         authoring interface
-  routes/        deep-link redirect shims
+  study/ list/   deep-link redirect stubs, one per route
+  graph/ etc.
   legacy/        superseded app versions and LaTeX-rendering experiments
 _private/        local-only: LaTeX sources, notes — gitignored
 ```
@@ -112,8 +119,16 @@ mysql -u <user> -p <database> < db/seed/lectures.sql
 mysql -u <user> -p <database> < db/seed/types_of_theorems.sql
 ```
 
+Serve the repository root. `index.html` at the root redirects to `web/`, which
+is the only directory meant to be browsed; `api/` is called from it, and `db/`
+and `tex2db/` are not web-facing at all.
+
 Then point `<base href>` in `web/index.html` at the path `web/` is served from,
-and open it. To run the parser, put the LaTeX sources where
+with a trailing slash — it must match, or routing and every relative asset
+break. Optionally rename `web/htaccess.example` to `.htaccess` for proper
+client-side route handling.
+
+To run the parser, put the LaTeX sources where
 `$sourcePath` in `tex2db/include.php` expects them and open `tex2db/extract.php`
 in a browser.
 

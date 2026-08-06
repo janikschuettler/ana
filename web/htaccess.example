@@ -1,0 +1,28 @@
+# Optional. Rename to .htaccess to enable.
+#
+# Angular runs in html5Mode, so it produces real URLs like .../web/study and
+# .../web/detail/42. The server has to answer those with index.html and let
+# the router take over. Without a rule like this, the project instead relies
+# on the stub directories (web/study/, web/list/, ...), each holding an
+# index.html that redirects back to the app root.
+#
+# Those stubs have two limits this rule does not: they only cover the five
+# fixed routes, so parameterised ones like /detail/42 and /study/chapter/2
+# still 404, and they lose the route on the way — you land on the default
+# view rather than the one you asked for.
+#
+# Requires mod_rewrite and AllowOverride FileInfo. Set RewriteBase to the
+# path web/ is served from, with a trailing slash.
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /projects/eth/ana/web/
+
+  # Anything that exists on disk is served as-is.
+  RewriteCond %{REQUEST_FILENAME} -f [OR]
+  RewriteCond %{REQUEST_FILENAME} -d
+  RewriteRule ^ - [L]
+
+  # Everything else is a client-side route.
+  RewriteRule ^ index.html [L]
+</IfModule>
