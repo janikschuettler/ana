@@ -103,6 +103,7 @@ web/             AngularJS single-page app
   admin/         authoring interface
   study/ list/   deep-link redirect stubs, one per route
   graph/ etc.
+  vendor/        third-party libraries, under their own licenses
   legacy/        superseded app versions and LaTeX-rendering experiments
 _private/        local-only: LaTeX sources, notes — gitignored
 ```
@@ -164,11 +165,10 @@ Documented, not fixed. In rough order of how much they matter:
   committed because they cannot otherwise be regenerated, and `index.html` loads
   the bundle rather than the sources. Editing a source file therefore has no
   effect until the bundle is rebuilt.
-- **Front-end dependencies are not vendored.** Angular, Bootstrap 4, jQuery,
-  Tether, Font Awesome and vis.js were served from a shared `lib/` directory
-  two levels above the repository root and are not included here. Some CDN
-  links are also dead: MathJax is loaded from `cdn.rawgit.com`, which shut down
-  in 2018.
+- **Three dependencies still come from a CDN.** `angular-route`,
+  `angular-touch` and `angular-sanitize` load from ajax.googleapis.com, and
+  KaTeX from cdnjs, so the app needs network access. Everything else is in
+  `web/vendor/` — see the README there for versions and licenses.
 - **Deployment paths are hardcoded.** `<base href>` in `web/index.html` assumes
   a specific serving path.
 - `web/legacy/`, `api/legacy/` and `tex2db/legacy/` are dead code kept for the
