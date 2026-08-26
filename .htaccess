@@ -12,6 +12,13 @@
 # .../eth/ana/web/ with the stub directories handling the five fixed routes.
 
 <IfModule mod_rewrite.c>
+  # Apache refuses RewriteRule in .htaccess unless one of these is on, and it
+  # reports that refusal as 403 Forbidden for the whole directory rather than
+  # as a configuration error. If this line itself produces a 500 instead, the
+  # vhost's AllowOverride does not include Options, and the rewrite cannot be
+  # enabled from .htaccess at all — deploy as described in the README instead.
+  Options +FollowSymLinks
+
   RewriteEngine On
   RewriteBase /eth/ana/
 
