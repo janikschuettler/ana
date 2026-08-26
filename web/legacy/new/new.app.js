@@ -39,9 +39,8 @@ angular.module('app').config(function($sceDelegateProvider) {
   $sceDelegateProvider.resourceUrlWhitelist([
     // Allow same origin resource loads.
     "self",
-    // Allow loading from our assets domain.  Notice the difference between * and **.
-    "http://www.video.ethz.ch/etc/designs/mmp/paella/video.html/**",
-    "http://js.vsos.ethz.ch/**"
+    // The lecture recordings, embedded in an iframe.
+    "https://www.video.ethz.ch/etc/designs/mmp/paella/video.html/**"
   ]);
 });
 
