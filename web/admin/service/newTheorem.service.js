@@ -188,7 +188,7 @@ function newTheoremService($rootScope, $q, $http, idHandler, dataService)
       sql: fromSql
     };
     return $q(function(resolve, reject) {
-      $http.post("http://js.vsos.ethz.ch/projects/eth/ana/__/php/select.php", data, defaultHttpConfig)
+      $http.post("/eth/ana/api/legacy/select.php", data, defaultHttpConfig)
         .then(function(result) {
           if (result.data.__check)
             if (result.data.error || result.data.errorCode || result.data.errorList.length > 0)
@@ -204,7 +204,7 @@ function newTheoremService($rootScope, $q, $http, idHandler, dataService)
   function fetchIdCounter()
   {
 
-    return $http.get("http://js.vsos.ethz.ch/projects/eth/ana/__/php/selectCount.php");
+    return $http.get("/eth/ana/api/legacy/selectCount.php");
   }
 
   function createInsertSql(table, data)

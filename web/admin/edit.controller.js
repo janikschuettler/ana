@@ -59,7 +59,7 @@ function EditViewController(
   // progress
   self.requestStatus = {};
 
-  self.lectureBaseUrl = "http://www.video.ethz.ch/etc/designs/mmp/paella/video.html";
+  self.lectureBaseUrl = "https://www.video.ethz.ch/etc/designs/mmp/paella/video.html";
   self.lectureUrl = "";
   self.latexLabelIsUnique = true;
 

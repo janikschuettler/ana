@@ -79,9 +79,9 @@ function AppConfig($routeProvider, $locationProvider, $httpProvider, $sceDelegat
   $sceDelegateProvider.resourceUrlWhitelist([
     // Allow same origin resource loads.
     "self",
-    // Allow loading from our assets domain.  Notice the difference between * and **.
-    "http://www.video.ethz.ch/etc/designs/mmp/paella/video.html/**",
-    "http://js.vsos.ethz.ch/**"
-  ]); 
+    // The lecture recordings, embedded in an iframe on the detail view.
+    // https, or a page served over https blocks the frame as mixed content.
+    "https://www.video.ethz.ch/etc/designs/mmp/paella/video.html/**"
+  ]);
 }
 })();

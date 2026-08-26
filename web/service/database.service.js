@@ -37,9 +37,12 @@ function Database($rootScope, $http, $q)
   var tables = {};
       tables.__proto__ = self;
 
-  // Resolved against the document base URL (see <base> in index.html), so this
-  // points at the api/ directory sitting next to web/ in a default deployment.
-  var backendBaseURL = "../api/";
+  // Root-relative, and deployment-specific: keep it in step with <base href>
+  // in web/index.html and RewriteBase in the root .htaccess. It cannot be
+  // written relative to the base, because this file is compiled into both
+  // bundles and the two apps sit at different depths (/eth/ana/ and
+  // /eth/ana/admin/), so no single relative path resolves correctly for both.
+  var backendBaseURL = "/eth/ana/api/";
 
   self.isLoaded = false;
 

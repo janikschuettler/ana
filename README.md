@@ -19,13 +19,27 @@ built in 2017, in two halves:
 
 The lecture script this tool was built around — *Analysis I und II*,
 Vorlesungsskript 2016/2017 — is the work of **Manfred Einsiedler and Andreas
-Wieser** (ETH Zürich). It is **not** included in this repository, and neither is
-the theorem data extracted from it, because that data reproduces the script's
-text nearly verbatim.
+Wieser** (ETH Zürich).
 
-What that means in practice: this repository contains the machinery but not the
-content. To run it end to end you need your own copy of the LaTeX sources, and
-the right to use them.
+Neither the script nor the theorem data extracted from it is included here.
+The omission covers two things that might look separable but are not:
+
+- **The LaTeX sources.** Roughly 250 MB of `.tex`, figures and build output.
+- **The parser's output** — the `theorems`, `definitions` and `proofs` rows
+  that `tex2db/` produces. These are not metadata. Each row's `tex` column
+  holds the statement or proof as written, so the tables together amount to a
+  re-serialisation of most of the book. Publishing them would republish the
+  script in a different file format, which is the same act with extra steps.
+
+What survives in `db/seed/` is genuinely separate work: lecture dates mapped to
+ETH recording ids, and the six theorem-type labels. Neither derives from the
+script's text.
+
+The practical consequence is that **this repository contains the machinery but
+not the content**. Load the schema and the seed data and the app will start,
+but every view will be empty, because the tables the views read are the ones
+the parser fills. To see it work you need your own copy of the lecture script
+and the right to use it.
 
 The MIT license in `LICENSE` covers the source code here and nothing else.
 
@@ -68,13 +82,12 @@ controller. Math is rendered with KaTeX, falling back to MathJax. The graph view
 uses vis.js. Study progress and settings live in `localStorage`.
 
 `web/study/`, `web/list/`, `web/graph/`, `web/detail/` and `web/settings/` each
-hold a two-line HTML file that redirects to the app root. They exist so that
-deep links still resolve when the server has no rewrite rule for Angular's
-`html5Mode` routing, and they must sit beside `index.html` because those are
-the paths Angular actually produces. They cover only the five fixed routes —
-`/detail/42` and `/study/chapter/2` still 404 — and they drop the route on the
-way, landing on the default view. `web/htaccess.example` does the job properly
-where `mod_rewrite` is available.
+hold a two-line HTML file that redirects to the app root — a pre-rewrite hack
+for Angular's `html5Mode` deep links, which must sit beside `index.html`
+because those are the paths Angular produces. The root `.htaccess` now handles
+routing properly and these are never reached, so they are dead weight kept
+only as the fallback for a server without `mod_rewrite`. They were always
+partial: only the five fixed routes, and the route is lost on the redirect.
 
 `web/admin/` is the authoring interface for editing entries and linking proofs
 to the theorems they depend on. `web/legacy/new/` is its abandoned predecessor.
@@ -97,7 +110,8 @@ db/
 api/             PHP backend for the web app
   database.json  credentials — gitignored, copy from database.example.json
   legacy/        earlier endpoint variants, unused
-index.html       redirect to web/, so the deployment root is callable
+.htaccess        serves web/ at the deployment root
+index.html       fallback entry point when mod_rewrite is unavailable
 web/             AngularJS single-page app
   views/         one folder per route
   admin/         authoring interface
@@ -120,22 +134,32 @@ mysql -u <user> -p <database> < db/seed/lectures.sql
 mysql -u <user> -p <database> < db/seed/types_of_theorems.sql
 ```
 
-Serve the repository root. `index.html` at the root redirects to `web/`, which
-is the only directory meant to be browsed; `api/` is called from it, and `db/`
-and `tex2db/` are not web-facing at all.
+Serve the repository root. The root `.htaccess` rewrites everything into
+`web/`, so the app answers at the deployment path itself rather than at
+`.../web/`. `api/` is passed through untouched; `db/` and `tex2db/` are denied.
 
-Then point `<base href>` in `web/index.html` at the path `web/` is served from,
-with a trailing slash — it must match, or routing and every relative asset
-break. Optionally rename `web/htaccess.example` to `.htaccess` for proper
-client-side route handling.
+Three settings encode the deployment path and **must agree**:
 
-To run the parser, put the LaTeX sources where
-`$sourcePath` in `tex2db/include.php` expects them and open `tex2db/extract.php`
-in a browser.
+| where | setting |
+|---|---|
+| `.htaccess` | `RewriteBase /eth/ana/` |
+| `web/index.html` | `<base href="/eth/ana/">` |
+| `web/service/database.service.js` | `backendBaseURL = "/eth/ana/api/"` |
 
-With only the seed data loaded the app will come up empty: the tables the views
-actually read — `theorems`, `definitions`, `chapters`, `proofs` — are populated
-from the parser, and that output is not distributed here.
+Plus `<base href="/eth/ana/admin/">` in `web/admin/index.html`. Changing
+`database.service.js` alone has no effect — `web/index.html` loads
+`web/app.min.js`, so the bundles carry their own copy of that URL and must be
+edited too. See [Known issues](#known-issues) on the build.
+
+`mod_rewrite` is required. Without it the assets 404, because `<base href>`
+then points a level too high; the fallback is to set `<base href>` to
+`<path>/web/`, delete `.htaccess`, and accept `/web/` in every URL.
+
+To run the parser, put the LaTeX sources where `$sourcePath` in
+`tex2db/include.php` expects them and open `tex2db/extract.php` in a browser.
+
+With only the seed data loaded the app comes up empty — see
+[Content and copyright](#content-and-copyright).
 
 ## Known issues
 

@@ -39,7 +39,7 @@ function DataService($rootScope, database, $q, latexConfig, $sce)
 
   var theoremObjects = {};
 
-  self.lectureBaseUrl = "http://www.video.ethz.ch/etc/designs/mmp/paella/video.html";
+  self.lectureBaseUrl = "https://www.video.ethz.ch/etc/designs/mmp/paella/video.html";
 
   self.latexLabels = [];
   self.lectureNoteIds = [];
