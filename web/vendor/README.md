@@ -31,8 +31,18 @@ Not vendored, so the app needs network access for these:
   so vendoring it would have been a silent downgrade rather than a
   like-for-like swap. The pinned 0.8.3 URLs were kept instead.
 
-MathJax used to be loaded here as a fallback renderer from `cdn.rawgit.com`,
-which shut down in 2018. The tag was removed; KaTeX does the rendering.
+- MathJax 2.7.9, from cdnjs. Required, despite KaTeX doing the visible
+  rendering. It was previously loaded from `cdn.rawgit.com`, which shut down in
+  2018; that tag was briefly removed here on the assumption it had been a dead
+  request ever since, which was wrong. `angular-katex` calls
+  `MathJax.Hub.Config()` and `.Configured()` from its own `configure()`, which
+  Angular runs during its config phase, so without the global the app dies at
+  bootstrap with `$injector:modulerr` and no view renders at all. It is also
+  the fallback typesetter for `autoRender`. Repointed at cdnjs rather than
+  vendored, because MathJax 2.x fetches its own font and extension files at
+  runtime and a partial copy is worse than none. The
+  `delayStartupUntil=configured` parameter pairs with that `.Configured()` call
+  and must stay.
 
 ## Why these are committed
 
