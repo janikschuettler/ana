@@ -1,3 +1,8 @@
+<div class="loading-overlay" ng-if="$root.loadingVisible">
+  <i class="fa" ng-class="$root.dataFailed ? 'fa-exclamation-triangle' : 'fa-circle-o-notch fa-spin'" aria-hidden="true"></i>
+  <p class="loading-label">{{ $root.dataFailed ? "Could not load the data. See the browser console." : "Building the graph…" }}</p>
+</div>
+
 <div class="settings card" ng-hide="hideNavigation">
    <div class="card-block">
 

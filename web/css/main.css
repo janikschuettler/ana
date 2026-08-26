@@ -136,6 +136,37 @@ header {
   background-color: rgba(255, 255, 255, .9);
 }
 
+/*
+ * Shown by the study, list and graph views until the database service has
+ * fetched every table. It is driven by $root.dataLoaded, set in the run block
+ * at the bottom of index.html.
+ *
+ * z-index sits below Bootstrap's sticky-top navbar (1030) so the navigation
+ * stays visible and clickable while the data loads.
+ */
+.loading-overlay {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 1020;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(255, 255, 255, .95);
+  color: rgba(64, 64, 64, .7);
+}
+
+.loading-overlay .fa {
+  font-size: 36px;
+}
+
+.loading-overlay .loading-label {
+  margin: 12px 0 0;
+  font-size: 15px;
+}
 
 /*
 select {

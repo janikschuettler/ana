@@ -232,6 +232,17 @@ function GraphViewController($scope, dataService, settings, $routeParams)
     // initialize the network
     network = new vis.Network(container, graphData, getOptions(numberOfNodes));
 
+    // vis keeps laying the graph out after the data has arrived, and on a few
+    // hundred theorems that is the longer half of the wait. Hold the loading
+    // overlay until it settles. setLoading lives on $rootScope, registered in
+    // index.html; $applyAsync because vis fires outside Angular.
+    self.$root.setLoading("graph", true);
+
+    network.on("stabilizationIterationsDone", function () {
+      self.$root.setLoading("graph", false);
+      $scope.$applyAsync();
+    });
+
     // events
     network.on("doubleClick", function (params) {
       self.centerNode = data.theorems[params.nodes[0]];

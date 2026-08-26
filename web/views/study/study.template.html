@@ -1,3 +1,8 @@
+<div class="loading-overlay" ng-if="$root.loadingVisible">
+  <i class="fa" ng-class="$root.dataFailed ? 'fa-exclamation-triangle' : 'fa-circle-o-notch fa-spin'" aria-hidden="true"></i>
+  <p class="loading-label">{{ $root.dataFailed ? "Could not load the data. See the browser console." : "Loading…" }}</p>
+</div>
+
 <div class="arrow-container pull-left" ng-click="showPreviousItem()">
   <div><i class="fa fa-angle-left" aria-hidden="true"></i></div>
 </div>
@@ -45,6 +50,7 @@
   </div>
 
 </div><div class="col-1 col-md-2"></div></div>
+
 
 <style>
 

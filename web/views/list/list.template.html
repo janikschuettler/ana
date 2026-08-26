@@ -1,4 +1,9 @@
 
+<div class="loading-overlay" ng-if="$root.loadingVisible">
+  <i class="fa" ng-class="$root.dataFailed ? 'fa-exclamation-triangle' : 'fa-circle-o-notch fa-spin'" aria-hidden="true"></i>
+  <p class="loading-label">{{ $root.dataFailed ? "Could not load the data. See the browser console." : "Loading…" }}</p>
+</div>
+
 <style>
   /*@import url("../linalg/__/css/main.css");*/
 </style>
