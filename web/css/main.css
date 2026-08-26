@@ -168,6 +168,22 @@ header {
   font-size: 15px;
 }
 
+/* Study view hint. pointer-events stays off so it never swallows the click
+   that flips the card, which is bound to the whole card area. */
+.study-hint {
+  position: fixed;
+  right: 0;
+  bottom: 12px;
+  left: 0;
+  z-index: 5;
+  margin: 0;
+  color: rgba(64, 64, 64, .45);
+  font-size: 14px;
+  text-align: center;
+  pointer-events: none;
+}
+
+
 /*
 select {
   -webkit-appearance: none;
