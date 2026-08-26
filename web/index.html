@@ -133,6 +133,24 @@
           $rootScope.setLoading("data", false);
         });
 
+        // The nav links used to carry data-toggle="collapse", which fired
+        // Bootstrap's collapse on every click. On a narrow screen that is what
+        // closes the menu after a tap. On a wide one the menu is permanent, so
+        // it animated shut and straight back open, sweeping a white panel over
+        // the links. Close it on navigation instead, and only when the
+        // hamburger is actually on screen.
+        $rootScope.$on("$routeChangeSuccess", function() {
+          var toggler = document.querySelector(".navbar-toggler");
+          var menu = document.querySelector(".navbar-collapse");
+
+          if (!toggler || !menu || !window.jQuery) return;
+          if (toggler.offsetParent === null) return;
+
+          // Via Bootstrap rather than by dropping the class, so its own idea
+          // of whether the menu is open stays in step with the DOM.
+          window.jQuery(menu).collapse("hide");
+        });
+
         refresh();
       }]);
   </script>
@@ -153,16 +171,16 @@
     <div class="collapse navbar-collapse" id="navbar" style="width:auto" ng-click="alert('hi')">
       <ul class="navbar-nav mr-auto mt-2 mt-md-0 text-center justify-content-center">
         <li class="nav-item">
-          <a class="nav-link" href="study"  data-toggle="collapse" data-target=".navbar-collapse">Study</a>
+          <a class="nav-link" href="study">Study</a>
         </li>
         <li class="nav-item">
-          <a class="nav-link" href="list"  data-toggle="collapse" data-target=".navbar-collapse">List</a>
+          <a class="nav-link" href="list">List</a>
         </li>
         <li class="nav-item">
-          <a class="nav-link" href="graph"  data-toggle="collapse" data-target=".navbar-collapse">Graph</a>
+          <a class="nav-link" href="graph">Graph</a>
         </li>
         <li class="nav-item">
-          <a class="nav-link" href="settings"  data-toggle="collapse" data-target=".navbar-collapse">Settings</a>
+          <a class="nav-link" href="settings">Settings</a>
         </li>
       </ul>
     </div>
