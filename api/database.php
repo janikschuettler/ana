@@ -23,9 +23,38 @@
 
 require_once __DIR__ . "/config.php";
 
-$mysql = @new MySQLi($config["database"]["server"], 
-                    $config["database"]["user"], 
-                    $config["database"]["password"], 
+// Without the extension every mysqli call below is a fatal "class not found",
+// which reaches the client as an empty HTTP 500 that names nothing. Check for
+// it first so the response says what is actually missing.
+if (!class_exists("mysqli")) {
+  echo makeResponse(false, [
+    "error" => "PHP has no mysqli extension. On Debian/Ubuntu install php-mysql (e.g. php8.3-mysql) and reload the web server.",
+    "errorCode" => 0
+  ]);
+  exit();
+}
+
+// mysqli's default error mode changed in PHP 8.1: a failed connection, and a
+// failed query, now throw mysqli_sql_exception instead of setting
+// connect_errno and $mysql->error. Nothing here catches that, so on PHP 8.1+
+// the branch below became unreachable and every failure surfaced as an empty
+// HTTP 500 with no message — the client could not tell a wrong password from
+// a missing database. This file checks those properties throughout, so
+// restore the behaviour it was written against rather than rewrite the error
+// handling in every caller.
+mysqli_report(MYSQLI_REPORT_OFF);
+
+if (!is_array($config) || !isset($config["database"])) {
+  echo makeResponse(false, [
+    "error" => "Could not read api/database.json. Copy api/database.example.json to it and fill in the credentials.",
+    "errorCode" => 0
+  ]);
+  exit();
+}
+
+$mysql = @new MySQLi($config["database"]["server"],
+                    $config["database"]["user"],
+                    $config["database"]["password"],
                     $config["database"]["database"]);
 
 if ($mysql->connect_errno) {
