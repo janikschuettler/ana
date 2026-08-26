@@ -22,6 +22,7 @@
  */
 
 require_once dirname(__DIR__) . "/database.php";
+require_once dirname(__DIR__) . "/readonly.php";
 
 header("Access-Control-Allow-Origin: *");
 
@@ -31,6 +32,9 @@ if (!isset($postData["sql"]))
   return;
 
 $sql    = $postData["sql"];
+
+assertReadOnlyStatement($sql);
+
 $result = $mysql->query($sql);
 
 echo makeResponse($result);
