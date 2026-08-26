@@ -44,6 +44,10 @@ Not vendored, so the app needs network access for these:
   `delayStartupUntil=configured` parameter pairs with that `.Configured()` call
   and must stay.
 
+Two source maps are referenced by the minified files. Bootstrap's is included.
+Angular's was not distributed with the copy this came from, so its
+`sourceMappingURL` comment was stripped rather than left to 404 in the console.
+
 ## Why these are committed
 
 The usual practice is a manifest plus a lockfile, with the dependencies
